@@ -1,0 +1,1550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>L'Arôme - Premium Cafe & Smart Ordering (Interactive Preview)</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tailwind Config -->
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            cafe: {
+              gold: '#C5A880',
+              'gold-dark': '#A48962',
+              espresso: '#2C1F16',
+              'espresso-dark': '#1A110A',
+              cream: '#FDFBF7',
+              beige: '#F5EFEB',
+              dark: '#121212',
+              card: '#1C1C1C',
+              accent: '#D4AF37'
+            }
+          },
+          fontFamily: {
+            sans: ['Outfit', 'Inter', 'sans-serif'],
+            serif: ['Playfair Display', 'serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <!-- Google Fonts & Lucide Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&display=swap" rel="stylesheet">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <!-- Confetti library -->
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.3/dist/confetti.browser.min.js"></script>
+  <style>
+    /* Premium custom scrollbar and scroll behavior */
+    html {
+      scroll-behavior: smooth;
+    }
+    ::-webkit-scrollbar {
+      width: 8px;
+    }
+    ::-webkit-scrollbar-track {
+      background: #FDFBF7;
+    }
+    .dark ::-webkit-scrollbar-track {
+      background: #121212;
+    }
+    ::-webkit-scrollbar-thumb {
+      background: #C5A880;
+      border-radius: 4px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: #A48962;
+    }
+    .glass-light {
+      background: rgba(253, 251, 247, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(197, 168, 128, 0.2);
+    }
+    .glass-dark {
+      background: rgba(18, 18, 18, 0.75);
+      backdrop-filter: blur(12px);
+      border: 1px solid rgba(197, 168, 128, 0.15);
+    }
+    @keyframes pulse-gold {
+      0%, 100% { box-shadow: 0 0 0 0 rgba(197, 168, 128, 0.4); }
+      50% { box-shadow: 0 0 0 10px rgba(197, 168, 128, 0); }
+    }
+    .animate-pulse-gold {
+      animation: pulse-gold 2s infinite;
+    }
+  </style>
+</head>
+<body class="bg-cafe-cream text-cafe-espresso dark:bg-cafe-dark dark:text-gray-100 antialiased font-sans transition-colors duration-300">
+
+  <!-- TOP APP BAR -->
+  <header class="sticky top-0 z-40 w-full bg-white/80 dark:bg-cafe-dark/80 backdrop-blur-md border-b border-cafe-gold/20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex items-center justify-between h-20">
+        
+        <!-- Logo -->
+        <a href="#" onclick="showPage('home')" class="flex items-center space-x-2 group">
+          <div class="p-2 bg-cafe-espresso rounded-xl group-hover:bg-cafe-gold transition-colors duration-300">
+            <i data-lucide="coffee" class="w-6 h-6 text-cafe-cream"></i>
+          </div>
+          <span class="font-serif text-2xl font-bold tracking-wide text-cafe-espresso dark:text-cafe-cream">
+            L'Arôme
+          </span>
+        </a>
+
+        <!-- Desktop Navigation -->
+        <nav class="hidden md:flex items-center space-x-8 font-medium">
+          <a href="#" onclick="showPage('home')" class="hover:text-cafe-gold transition-colors">Home</a>
+          <a href="#" onclick="showPage('menu')" class="hover:text-cafe-gold transition-colors">Digital Menu</a>
+          <a href="#reserve" onclick="showPage('home'); setTimeout(() => document.getElementById('reserve').scrollIntoView(), 100)" class="hover:text-cafe-gold transition-colors">Reservations</a>
+          <a href="#" onclick="showPage('dashboard')" class="text-sm font-semibold text-gray-500 hover:text-cafe-gold transition-colors flex items-center gap-1">
+            <i data-lucide="shield" class="w-4 h-4"></i> Kitchen Console
+          </a>
+        </nav>
+
+        <!-- Utility Panel -->
+        <div class="flex items-center space-x-4">
+          <!-- Table badge -->
+          <div id="table-badge" class="hidden px-3 py-1 bg-cafe-gold/10 border border-cafe-gold text-cafe-gold rounded-full text-xs font-semibold animate-pulse-gold">
+            Table <span id="table-badge-num"></span>
+          </div>
+
+          <!-- Dark mode toggle -->
+          <button onclick="toggleDarkMode()" class="p-2 hover:bg-cafe-beige dark:hover:bg-cafe-card rounded-lg transition-colors">
+            <i data-lucide="moon" id="theme-icon" class="w-5 h-5"></i>
+          </button>
+
+          <!-- Cart icon -->
+          <button onclick="showPage('cart')" class="relative p-2.5 bg-cafe-espresso dark:bg-cafe-gold text-cafe-cream dark:text-cafe-espresso hover:scale-105 transition-transform rounded-xl">
+            <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+            <span id="cart-count" class="absolute -top-1.5 -right-1.5 bg-red-500 text-white font-bold text-xs w-5 h-5 rounded-full flex items-center justify-center border border-white hidden">0</span>
+          </button>
+        </div>
+
+      </div>
+    </div>
+  </header>
+
+  <!-- ==================== HOME PAGE ==================== -->
+  <main id="page-home" class="page-content">
+    <!-- Hero Section -->
+    <section class="relative min-h-[85vh] flex items-center bg-cafe-espresso text-white overflow-hidden">
+      <div class="absolute inset-0 z-0">
+        <img src="https://images.unsplash.com/photo-1498804103079-a6351b050096?auto=format&fit=crop&q=80&w=1600" alt="Cafe" class="w-full h-full object-cover opacity-30">
+        <div class="absolute inset-0 bg-gradient-to-r from-cafe-espresso-dark via-cafe-espresso/70 to-transparent"></div>
+      </div>
+      <div class="relative z-10 max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20 w-full">
+        <div class="max-w-2xl space-y-6">
+          <div id="hero-table-banner" class="hidden inline-flex items-center space-x-2 bg-cafe-gold/20 border border-cafe-gold/45 text-cafe-gold px-3.5 py-1.5 rounded-full text-sm font-semibold animate-pulse-gold">
+            <span>Ordering to Table <span id="hero-table-num"></span></span>
+          </div>
+          <h1 class="font-serif text-5xl sm:text-7xl font-bold tracking-tight leading-none">
+            Artisanal Coffee & Exquisite Dining
+          </h1>
+          <p class="text-lg text-cafe-cream/80 font-light max-w-lg">
+            Experience premium culinary craft and swift table-side mobile ordering at your fingertips.
+          </p>
+          <div class="flex flex-col sm:flex-row gap-4 pt-2">
+            <button onclick="showPage('menu')" class="px-8 py-4 bg-cafe-gold hover:bg-cafe-gold-dark text-cafe-espresso hover:text-white font-bold rounded-xl transition-all shadow-lg flex items-center justify-center gap-2">
+              <span>View Menu</span>
+              <i data-lucide="arrow-right" class="w-5 h-5"></i>
+            </button>
+            <button onclick="document.getElementById('reserve').scrollIntoView()" class="px-8 py-4 bg-transparent border-2 border-white hover:border-cafe-gold hover:text-cafe-gold text-white font-bold rounded-xl transition-all">
+              Reserve a Table
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Table QR Simulator (Demo specific feature) -->
+    <section class="py-12 bg-cafe-beige/65 dark:bg-cafe-card/30 border-b border-cafe-gold/20">
+      <div class="max-w-7xl mx-auto px-4 text-center space-y-4">
+        <div class="inline-flex items-center gap-2 px-3 py-1 bg-cafe-gold/10 border border-cafe-gold/30 rounded-full text-xs font-bold text-cafe-gold">
+          <i data-lucide="qr-code" class="w-3.5 h-3.5"></i> TABLE QR SIMULATOR
+        </div>
+        <h3 class="font-serif text-xl font-bold text-cafe-espresso dark:text-cafe-cream">Simulate scanning a QR Code at Table:</h3>
+        <div class="flex justify-center gap-2.5 flex-wrap">
+          <button onclick="simulateQR(1)" class="px-4 py-2 bg-cafe-espresso text-white hover:bg-cafe-gold hover:text-cafe-espresso font-bold rounded-lg text-xs transition-all">Table 1</button>
+          <button onclick="simulateQR(3)" class="px-4 py-2 bg-cafe-espresso text-white hover:bg-cafe-gold hover:text-cafe-espresso font-bold rounded-lg text-xs transition-all">Table 3</button>
+          <button onclick="simulateQR(5)" class="px-4 py-2 bg-cafe-espresso text-white hover:bg-cafe-gold hover:text-cafe-espresso font-bold rounded-lg text-xs transition-all">Table 5</button>
+          <button onclick="simulateQR(7)" class="px-4 py-2 bg-cafe-espresso text-white hover:bg-cafe-gold hover:text-cafe-espresso font-bold rounded-lg text-xs transition-all">Table 7</button>
+          <button onclick="simulateQR(10)" class="px-4 py-2 bg-cafe-espresso text-white hover:bg-cafe-gold hover:text-cafe-espresso font-bold rounded-lg text-xs transition-all">Table 10</button>
+          <button onclick="clearSimulateQR()" class="px-4 py-2 bg-red-650 bg-red-500 text-white font-bold rounded-lg text-xs hover:bg-red-650 transition-all">Clear Table Selection</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Chef's Specials -->
+    <section class="py-24 bg-cafe-cream dark:bg-cafe-dark">
+      <div class="max-w-7xl mx-auto px-4 text-center space-y-3 mb-16">
+        <span class="text-cafe-gold font-serif italic text-lg">Chef's Specials</span>
+        <h2 class="font-serif text-4xl sm:text-5xl font-bold text-cafe-espresso dark:text-cafe-cream">Curated Masterpieces</h2>
+        <div class="w-16 h-1 bg-cafe-gold mx-auto mt-2"></div>
+      </div>
+      <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-3 gap-8">
+        <!-- Card 1 -->
+        <div class="bg-white dark:bg-cafe-card rounded-2xl overflow-hidden border border-cafe-gold/15 shadow-sm hover:-translate-y-2 transition-transform duration-300">
+          <div class="h-64 overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1541532713592-79a0317b6b77?auto=format&fit=crop&q=80&w=400" alt="Avocado Toast" class="w-full h-full object-cover">
+            <div class="absolute top-4 right-4 bg-cafe-espresso text-cafe-cream px-3 py-1 rounded-full text-xs font-bold">$9.50</div>
+          </div>
+          <div class="p-6 space-y-3">
+            <h3 class="font-serif text-xl font-bold">Sourdough Avocado Toast</h3>
+            <p class="text-xs text-gray-500 font-light leading-relaxed">Artisanal toasted sourdough topped with seasoned smashed Haas avocado, heirloom cherry tomatoes and microgreens.</p>
+            <button onclick="showPage('menu')" class="w-full py-2.5 bg-cafe-beige dark:bg-cafe-espresso hover:bg-cafe-gold hover:text-cafe-espresso text-cafe-espresso dark:text-white font-bold rounded-xl text-xs transition-colors">Order Now</button>
+          </div>
+        </div>
+        <!-- Card 2 -->
+        <div class="bg-white dark:bg-cafe-card rounded-2xl overflow-hidden border border-cafe-gold/15 shadow-sm hover:-translate-y-2 transition-transform duration-300">
+          <div class="h-64 overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&q=80&w=400" alt="Cappuccino" class="w-full h-full object-cover">
+            <div class="absolute top-4 right-4 bg-cafe-espresso text-cafe-cream px-3 py-1 rounded-full text-xs font-bold">$4.50</div>
+          </div>
+          <div class="p-6 space-y-3">
+            <h3 class="font-serif text-xl font-bold">Velvet Cappuccino</h3>
+            <p class="text-xs text-gray-500 font-light leading-relaxed">Balanced double shot of espresso, steamed milk, and a luxurious thick layer of creamy milk microfoam.</p>
+            <button onclick="showPage('menu')" class="w-full py-2.5 bg-cafe-beige dark:bg-cafe-espresso hover:bg-cafe-gold hover:text-cafe-espresso text-cafe-espresso dark:text-white font-bold rounded-xl text-xs transition-colors">Order Now</button>
+          </div>
+        </div>
+        <!-- Card 3 -->
+        <div class="bg-white dark:bg-cafe-card rounded-2xl overflow-hidden border border-cafe-gold/15 shadow-sm hover:-translate-y-2 transition-transform duration-300">
+          <div class="h-64 overflow-hidden relative">
+            <img src="https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=400" alt="Cake" class="w-full h-full object-cover">
+            <div class="absolute top-4 right-4 bg-cafe-espresso text-cafe-cream px-3 py-1 rounded-full text-xs font-bold">$7.50</div>
+          </div>
+          <div class="p-6 space-y-3">
+            <h3 class="font-serif text-xl font-bold">Chocolate Lava Cake</h3>
+            <p class="text-xs text-gray-500 font-light leading-relaxed">Indulgent warm chocolate cake with a rich, molten cocoa center. Served with vanilla gelato scoop.</p>
+            <button onclick="showPage('menu')" class="w-full py-2.5 bg-cafe-beige dark:bg-cafe-espresso hover:bg-cafe-gold hover:text-cafe-espresso text-cafe-espresso dark:text-white font-bold rounded-xl text-xs transition-colors">Order Now</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Reservation Form Section -->
+    <section id="reserve" class="py-24 bg-white dark:bg-cafe-card/50 relative border-t border-cafe-gold/15">
+      <div class="max-w-4xl mx-auto px-4">
+        <div class="bg-cafe-espresso text-cafe-cream rounded-3xl overflow-hidden shadow-2xl border border-cafe-gold/25 grid grid-cols-1 md:grid-cols-12">
+          
+          <div class="md:col-span-5 relative min-h-[250px] md:min-h-full">
+            <img src="https://images.unsplash.com/photo-1544025162-d76694265947?auto=format&fit=crop&q=80&w=600" alt="Table" class="absolute inset-0 w-full h-full object-cover">
+            <div class="absolute inset-0 bg-cafe-espresso/50 backdrop-blur-xs flex flex-col justify-end p-6">
+              <span class="text-cafe-gold font-serif italic">Fine Dining</span>
+              <h3 class="font-serif text-2xl font-bold text-white mt-1">Book Your Escape</h3>
+              <p class="text-[10px] text-cafe-cream/80 font-light mt-1">Skip the waiting line. Guarantee your table in seconds.</p>
+            </div>
+          </div>
+
+          <div class="md:col-span-7 p-8 sm:p-10">
+            <div id="res-success-view" class="hidden text-center py-10 space-y-4">
+              <div class="w-16 h-16 bg-cafe-gold/25 text-cafe-gold rounded-full flex items-center justify-center mx-auto border border-cafe-gold animate-bounce">
+                <i data-lucide="check" class="w-8 h-8"></i>
+              </div>
+              <h3 class="font-serif text-3xl font-bold text-white">Booking Confirmed!</h3>
+              <p class="text-xs text-cafe-cream/70 max-w-sm mx-auto">Your table reservation is secured. We look forward to hosting you.</p>
+              <button onclick="resetResForm()" class="px-6 py-2.5 bg-cafe-gold text-cafe-espresso font-bold rounded-xl text-xs hover:bg-cafe-gold-dark hover:text-white transition-all">Book Another Table</button>
+            </div>
+
+            <form id="res-form" onsubmit="submitReservation(event)" class="space-y-4">
+              <h3 class="font-serif text-2xl font-bold text-white border-b border-cafe-gold/20 pb-2">Reserve a Table</h3>
+              
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[10px] font-bold text-cafe-gold uppercase mb-1">Date</label>
+                  <input type="date" required id="res-date" class="w-full bg-cafe-espresso-dark/50 border border-cafe-gold/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cafe-gold">
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-cafe-gold uppercase mb-1">Time</label>
+                  <input type="time" required id="res-time" class="w-full bg-cafe-espresso-dark/50 border border-cafe-gold/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cafe-gold">
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-4">
+                <div>
+                  <label class="block text-[10px] font-bold text-cafe-gold uppercase mb-1">Guests</label>
+                  <select id="res-guests" class="w-full bg-cafe-espresso-dark/50 border border-cafe-gold/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cafe-gold">
+                    <option value="1">1 Guest</option>
+                    <option value="2" selected>2 Guests</option>
+                    <option value="4">4 Guests</option>
+                    <option value="6">6 Guests</option>
+                    <option value="8">8 Guests</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block text-[10px] font-bold text-cafe-gold uppercase mb-1">Phone Number</label>
+                  <input type="tel" required id="res-phone" placeholder="E.g. +1 555-0199" class="w-full bg-cafe-espresso-dark/50 border border-cafe-gold/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cafe-gold">
+                </div>
+              </div>
+
+              <div>
+                <label class="block text-[10px] font-bold text-cafe-gold uppercase mb-1">Full Name</label>
+                <input type="text" required id="res-name" placeholder="E.g. Jane Doe" class="w-full bg-cafe-espresso-dark/50 border border-cafe-gold/30 rounded-xl px-3 py-2 text-xs text-white focus:outline-none focus:ring-1 focus:ring-cafe-gold">
+              </div>
+
+              <button type="submit" class="w-full py-3 bg-cafe-gold text-cafe-espresso font-bold rounded-xl text-sm hover:bg-cafe-gold-dark hover:text-white transition-all shadow-md">
+                Confirm Reservation
+              </button>
+            </form>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- ==================== DIGITAL MENU ==================== -->
+  <main id="page-menu" class="page-content hidden py-10">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
+        
+        <!-- Sidebar categories -->
+        <div class="lg:col-span-3">
+          <h3 class="font-serif text-xl font-bold mb-4">Categories</h3>
+          <div id="menu-categories" class="flex lg:flex-col overflow-x-auto gap-2 pb-4 lg:pb-0">
+            <!-- Dynamic Categories injected here -->
+          </div>
+        </div>
+
+        <!-- Catalog items -->
+        <div class="lg:col-span-9 space-y-6">
+          <!-- Filter bar -->
+          <div class="flex flex-col sm:flex-row justify-between items-center gap-4 bg-white dark:bg-cafe-card p-4 rounded-2xl border border-cafe-gold/15 shadow-sm">
+            <div class="relative w-full sm:max-w-xs">
+              <i data-lucide="search" class="absolute left-3 top-2.5 w-4 h-4 text-gray-400"></i>
+              <input type="text" id="menu-search" oninput="filterMenu()" placeholder="Search item name..." class="w-full bg-cafe-beige dark:bg-cafe-dark border border-cafe-gold/20 rounded-xl pl-9 pr-4 py-2 text-xs focus:outline-none focus:ring-1 focus:ring-cafe-gold dark:text-white">
+            </div>
+            <div class="flex items-center space-x-2">
+              <span class="text-xs font-semibold text-gray-500">Vegetarian Only</span>
+              <button onclick="toggleVegOnly()" id="veg-toggle-btn" class="w-10 h-5 bg-gray-300 dark:bg-neutral-800 rounded-full p-0.5 transition-colors">
+                <div class="w-4 h-4 bg-white rounded-full transition-transform transform translate-x-0"></div>
+              </button>
+            </div>
+          </div>
+
+          <!-- Catalog Grid -->
+          <div id="menu-catalog-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6 animate-fade-in">
+            <!-- Injected dynamically -->
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== SHOPPING CART ==================== -->
+  <main id="page-cart" class="page-content hidden py-10">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="grid grid-cols-1 lg:grid-cols-12 gap-10">
+        
+        <!-- Cart listing (8 Cols) -->
+        <div class="lg:col-span-7 space-y-6">
+          <h3 class="font-serif text-2xl font-bold flex items-center gap-2">
+            <i data-lucide="shopping-cart" class="w-6 h-6 text-cafe-gold"></i> Order Cart
+          </h3>
+
+          <div id="cart-empty-view" class="hidden text-center py-16 bg-white dark:bg-cafe-card border border-cafe-gold/10 rounded-2xl p-6 space-y-4">
+            <i data-lucide="shopping-bag" class="w-12 h-12 text-gray-300 mx-auto"></i>
+            <p class="text-gray-500">Your cart is currently empty.</p>
+            <button onclick="showPage('menu')" class="px-6 py-2.5 bg-cafe-gold text-cafe-espresso font-bold rounded-xl text-xs">Explore Menu</button>
+          </div>
+
+          <!-- Items list container -->
+          <div id="cart-items-container" class="space-y-4">
+            <!-- Injected dynamically -->
+          </div>
+
+          <!-- Coupon promo panel -->
+          <div id="coupon-box" class="bg-white dark:bg-cafe-card p-5 rounded-2xl border border-cafe-gold/15 space-y-2">
+            <span class="text-xs font-bold text-cafe-gold uppercase tracking-wider block">Apply Promo Coupon</span>
+            <div class="flex gap-2">
+              <input type="text" id="coupon-input" placeholder="Enter WELCOME10, etc." class="flex-grow bg-cafe-beige dark:bg-cafe-dark border border-cafe-gold/25 rounded-xl px-4 py-2 text-xs focus:outline-none dark:text-white">
+              <button onclick="applyCoupon()" class="px-4 py-2 bg-cafe-espresso text-cafe-cream hover:bg-cafe-gold hover:text-cafe-espresso font-bold rounded-xl text-xs transition-colors">Apply</button>
+            </div>
+            <div id="coupon-alert" class="text-[10px] font-semibold"></div>
+          </div>
+        </div>
+
+        <!-- Checkout forms (5 Cols) -->
+        <div class="lg:col-span-5" id="cart-summary-col">
+          <form onsubmit="placeOrder(event)" class="bg-white dark:bg-cafe-card p-6 rounded-3xl border border-cafe-gold/25 shadow-xl space-y-6">
+            <h3 class="font-serif text-xl font-bold border-b border-cafe-gold/15 pb-2">Checkout Details</h3>
+            
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-1.5">Dining Table Number</label>
+              <select id="checkout-table" required class="w-full bg-cafe-beige dark:bg-cafe-dark border border-cafe-gold/30 rounded-xl px-3 py-2 text-xs focus:outline-none dark:text-white">
+                <option value="" disabled selected>Choose Table...</option>
+                <option value="1">Table 1</option>
+                <option value="2">Table 2</option>
+                <option value="3">Table 3</option>
+                <option value="4">Table 4</option>
+                <option value="5">Table 5</option>
+                <option value="6">Table 6</option>
+                <option value="7">Table 7</option>
+                <option value="8">Table 8</option>
+                <option value="9">Table 9</option>
+                <option value="10">Table 10</option>
+                <option value="Takeaway">Takeaway</option>
+              </select>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3">
+              <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Your Name</label>
+                <input type="text" id="checkout-name" required placeholder="Name" class="w-full bg-cafe-beige dark:bg-cafe-dark border border-cafe-gold/30 rounded-xl px-3 py-2 text-xs focus:outline-none dark:text-white">
+              </div>
+              <div>
+                <label class="block text-xs font-bold text-gray-500 uppercase mb-1">Phone (Loyalty)</label>
+                <input type="tel" id="checkout-phone" placeholder="Phone" class="w-full bg-cafe-beige dark:bg-cafe-dark border border-cafe-gold/30 rounded-xl px-3 py-2 text-xs focus:outline-none dark:text-white">
+              </div>
+            </div>
+
+            <div>
+              <label class="block text-xs font-bold text-gray-500 uppercase mb-2">Payment Method</label>
+              <div class="grid grid-cols-3 gap-2">
+                <button type="button" onclick="selectPayment('UPI')" id="pay-UPI" class="py-2 rounded-xl border border-cafe-gold text-xs font-semibold flex flex-col items-center justify-center gap-1 bg-cafe-espresso text-white">
+                  <i data-lucide="smartphone" class="w-4 h-4"></i> UPI
+                </button>
+                <button type="button" onclick="selectPayment('Card')" id="pay-Card" class="py-2 rounded-xl border border-cafe-gold/30 text-xs font-semibold flex flex-col items-center justify-center gap-1 hover:bg-cafe-beige dark:hover:bg-cafe-dark">
+                  <i data-lucide="credit-card" class="w-4 h-4"></i> Card
+                </button>
+                <button type="button" onclick="selectPayment('Cash')" id="pay-Cash" class="py-2 rounded-xl border border-cafe-gold/30 text-xs font-semibold flex flex-col items-center justify-center gap-1 hover:bg-cafe-beige dark:hover:bg-cafe-dark">
+                  <i data-lucide="dollar-sign" class="w-4 h-4"></i> Cash
+                </button>
+              </div>
+            </div>
+
+            <!-- Receipt Bill -->
+            <div class="bg-cafe-beige dark:bg-cafe-dark/45 p-4 rounded-xl text-xs space-y-2 border border-cafe-gold/15">
+              <div class="flex justify-between">
+                <span>Subtotal</span>
+                <span class="font-bold" id="bill-subtotal">$0.00</span>
+              </div>
+              <div class="flex justify-between text-green-600 font-semibold hidden" id="bill-discount-row">
+                <span>Discount (<span id="bill-discount-percent">0</span>%)</span>
+                <span id="bill-discount">-$0.00</span>
+              </div>
+              <div class="flex justify-between text-sm font-bold pt-2 border-t border-cafe-gold/20">
+                <span>Grand Total</span>
+                <span id="bill-total">$0.00</span>
+              </div>
+            </div>
+
+            <button type="submit" class="w-full py-3.5 bg-cafe-gold hover:bg-cafe-gold-dark text-cafe-espresso hover:text-white font-bold rounded-xl text-sm transition-all shadow-md">
+              Place Table-Side Order
+            </button>
+          </form>
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== ORDER TRACKING ==================== -->
+  <main id="page-tracking" class="page-content hidden py-10">
+    <div class="max-w-2xl mx-auto px-4 space-y-6">
+      
+      <!-- Back button -->
+      <button onclick="showPage('menu')" class="inline-flex items-center gap-1.5 text-xs font-bold hover:text-cafe-gold">
+        <i data-lucide="arrow-left" class="w-4 h-4"></i> Back to Menu
+      </button>
+
+      <!-- Status Header -->
+      <div class="bg-cafe-espresso text-white rounded-3xl p-6 border border-cafe-gold/25 shadow-xl relative overflow-hidden">
+        <div class="absolute right-0 top-0 w-24 h-24 bg-cafe-gold/10 rounded-full filter blur-xl"></div>
+        <div class="flex justify-between items-center relative z-10">
+          <div>
+            <span class="text-cafe-gold text-xs font-bold uppercase tracking-wider">L'Arôme Live Tracker</span>
+            <h2 class="font-serif text-2xl font-bold mt-0.5">Order Status</h2>
+            <p class="text-[9px] text-cafe-cream/60 mt-1">Order ID: <span id="track-order-id"></span></p>
+          </div>
+          <div class="bg-white/10 border border-white/20 px-3 py-1.5 rounded-xl text-center">
+            <span class="block text-[9px] text-cafe-cream/80">Dining Table</span>
+            <span id="track-table-num" class="text-lg font-bold text-cafe-gold">-</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Timeline steps -->
+      <div class="bg-white dark:bg-cafe-card p-6 sm:p-8 rounded-3xl border border-cafe-gold/15 shadow-sm space-y-8">
+        <div class="space-y-6" id="tracking-steps-container">
+          <!-- Step 1 -->
+          <div class="flex gap-4 items-start relative tracking-step" id="step-0">
+            <div class="absolute left-6.5 top-11 bottom-0 w-0.5 -mb-6 bg-cafe-gold"></div>
+            <div class="w-13 h-13 rounded-full flex items-center justify-center shrink-0 border-2 border-cafe-gold bg-cafe-gold text-cafe-espresso relative z-10">
+              <i data-lucide="clock" class="w-5 h-5"></i>
+            </div>
+            <div class="pt-1.5">
+              <h4 class="font-bold text-sm text-cafe-espresso dark:text-white">Order Received</h4>
+              <p class="text-xs text-gray-500 mt-0.5 font-light">Sent to the kitchen successfully.</p>
+            </div>
+          </div>
+          <!-- Step 2 -->
+          <div class="flex gap-4 items-start relative tracking-step" id="step-1">
+            <div class="absolute left-6.5 top-11 bottom-0 w-0.5 -mb-6 bg-gray-200 dark:bg-neutral-800"></div>
+            <div class="w-13 h-13 rounded-full flex items-center justify-center shrink-0 border-2 border-gray-200 text-gray-400 relative z-10 bg-white dark:bg-cafe-card">
+              <i data-lucide="chef-hat" class="w-5 h-5"></i>
+            </div>
+            <div class="pt-1.5">
+              <h4 class="font-bold text-sm text-gray-400">Preparing</h4>
+              <p class="text-xs text-gray-400 mt-0.5 font-light">Our chefs are preparing your items.</p>
+            </div>
+          </div>
+          <!-- Step 3 -->
+          <div class="flex gap-4 items-start relative tracking-step" id="step-2">
+            <div class="absolute left-6.5 top-11 bottom-0 w-0.5 -mb-6 bg-gray-200 dark:bg-neutral-800"></div>
+            <div class="w-13 h-13 rounded-full flex items-center justify-center shrink-0 border-2 border-gray-200 text-gray-400 relative z-10 bg-white dark:bg-cafe-card">
+              <i data-lucide="bell" class="w-5 h-5"></i>
+            </div>
+            <div class="pt-1.5">
+              <h4 class="font-bold text-sm text-gray-400">Ready</h4>
+              <p class="text-xs text-gray-400 mt-0.5 font-light">Items are prepared and ready to serve.</p>
+            </div>
+          </div>
+          <!-- Step 4 -->
+          <div class="flex gap-4 items-start relative tracking-step" id="step-3">
+            <div class="w-13 h-13 rounded-full flex items-center justify-center shrink-0 border-2 border-gray-200 text-gray-400 relative z-10 bg-white dark:bg-cafe-card">
+              <i data-lucide="utensils-crossed" class="w-5 h-5"></i>
+            </div>
+            <div class="pt-1.5">
+              <h4 class="font-bold text-sm text-gray-400">Served</h4>
+              <p class="text-xs text-gray-400 mt-0.5 font-light">Served warm. Enjoy your dining!</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Feedback box -->
+      <div id="tracking-feedback-box" class="bg-white dark:bg-cafe-card p-6 rounded-3xl border border-cafe-gold/25 shadow-xl space-y-4 hidden">
+        <h3 class="font-serif text-lg font-bold">Share Your Feedback</h3>
+        <div class="flex gap-1">
+          <button onclick="setFeedbackRating(1)" class="star-btn text-cafe-accent text-3xl"><i data-lucide="star" class="fill-cafe-accent"></i></button>
+          <button onclick="setFeedbackRating(2)" class="star-btn text-cafe-accent text-3xl"><i data-lucide="star" class="fill-cafe-accent"></i></button>
+          <button onclick="setFeedbackRating(3)" class="star-btn text-cafe-accent text-3xl"><i data-lucide="star" class="fill-cafe-accent"></i></button>
+          <button onclick="setFeedbackRating(4)" class="star-btn text-cafe-accent text-3xl"><i data-lucide="star" class="fill-cafe-accent"></i></button>
+          <button onclick="setFeedbackRating(5)" class="star-btn text-cafe-accent text-3xl"><i data-lucide="star" class="fill-cafe-accent"></i></button>
+        </div>
+        <textarea id="feedback-text" placeholder="Write comment..." rows="2" class="w-full bg-cafe-beige dark:bg-cafe-dark border border-cafe-gold/20 rounded-xl p-3 text-xs focus:outline-none dark:text-white"></textarea>
+        <button onclick="submitFeedback()" class="px-5 py-2 bg-cafe-espresso text-white font-bold rounded-xl text-xs">Submit</button>
+      </div>
+
+    </div>
+  </main>
+
+  <!-- ==================== KITCHEN/ADMIN DASHBOARD ==================== -->
+  <main id="page-dashboard" class="page-content hidden py-10">
+    <div class="max-w-7xl mx-auto px-4">
+      <div class="flex flex-col md:flex-row gap-8">
+        
+        <!-- Sidebar Panel Controls -->
+        <div class="w-full md:w-60 bg-cafe-espresso text-white p-5 rounded-2xl border border-cafe-gold/20 shrink-0 space-y-6">
+          <div>
+            <h4 class="font-serif font-bold text-lg text-white">Kitchen Console</h4>
+            <span class="text-[9px] text-cafe-gold uppercase font-bold tracking-wider">Control Center</span>
+          </div>
+
+          <div class="flex flex-col gap-2">
+            <button onclick="setDashboardPanel('orders')" id="db-panel-orders" class="w-full py-2.5 px-3 rounded-lg text-xs font-bold text-left bg-cafe-gold text-cafe-espresso flex items-center gap-2">
+              <i data-lucide="chef-hat" class="w-4 h-4"></i> Kitchen Orders
+            </button>
+            <button onclick="setDashboardPanel('reservations')" id="db-panel-reservations" class="w-full py-2.5 px-3 rounded-lg text-xs font-bold text-left hover:bg-white/10 flex items-center gap-2">
+              <i data-lucide="calendar" class="w-4 h-4"></i> Reservations
+            </button>
+            <button onclick="setDashboardPanel('qr')" id="db-panel-qr" class="w-full py-2.5 px-3 rounded-lg text-xs font-bold text-left hover:bg-white/10 flex items-center gap-2">
+              <i data-lucide="qr-code" class="w-4 h-4"></i> Table QR Generator
+            </button>
+          </div>
+        </div>
+
+        <!-- Dashboard Content -->
+        <div class="flex-grow space-y-6">
+          
+          <!-- KITCHEN ORDERS -->
+          <div id="db-sec-orders" class="space-y-6">
+            <div class="flex justify-between items-center">
+              <h2 class="font-serif text-2xl font-bold">Kitchen Order Board</h2>
+              <div class="flex items-center gap-2">
+                <span class="text-xs text-gray-500">Live feed simulated:</span>
+                <span class="w-2.5 h-2.5 bg-green-500 rounded-full animate-ping"></span>
+              </div>
+            </div>
+
+            <div id="kitchen-orders-list" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <!-- Injected dynamically -->
+            </div>
+          </div>
+
+          <!-- RESERVATIONS -->
+          <div id="db-sec-reservations" class="space-y-6 hidden animate-fade-in">
+            <h2 class="font-serif text-2xl font-bold">Guest Reservations log</h2>
+            <div class="bg-white dark:bg-cafe-card rounded-2xl border border-cafe-gold/20 overflow-hidden">
+              <table class="w-full text-left text-xs border-collapse">
+                <thead>
+                  <tr class="bg-cafe-espresso text-white">
+                    <th class="py-3 px-4 font-serif">Guest</th>
+                    <th class="py-3 px-4 font-serif">Date & Time</th>
+                    <th class="py-3 px-4 font-serif">Count</th>
+                    <th class="py-3 px-4 font-serif">Status</th>
+                    <th class="py-3 px-4 font-serif text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="db-reservations-body">
+                  <!-- Injected dynamically -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- TABLE QR GENERATION -->
+          <div id="db-sec-qr" class="space-y-6 hidden animate-fade-in">
+            <h2 class="font-serif text-2xl font-bold">Printable Table QR codes</h2>
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-6" id="db-qr-grid">
+              <!-- Injected dynamically -->
+            </div>
+          </div>
+
+        </div>
+
+      </div>
+    </div>
+  </main>
+
+  <!-- ==================== CUSTOMIZATION MODAL (GLOBAL DIALOG) ==================== -->
+  <div id="customize-modal" class="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 backdrop-blur-sm hidden">
+    <div class="relative w-full max-w-md bg-cafe-cream dark:bg-cafe-card border border-cafe-gold/30 rounded-2xl p-6 shadow-2xl space-y-4">
+      <button onclick="closeCustomizeModal()" class="absolute top-4 right-4 text-gray-400 hover:text-cafe-espresso dark:hover:text-white">
+        <i data-lucide="x" class="w-6 h-6"></i>
+      </button>
+
+      <div class="flex gap-4 border-b border-cafe-gold/20 pb-4">
+        <img id="modal-item-img" src="" class="w-16 h-16 rounded-xl object-cover shrink-0">
+        <div>
+          <h3 id="modal-item-name" class="font-serif text-xl font-bold">Customize Item</h3>
+          <p id="modal-item-desc" class="text-[10px] text-gray-500 font-light mt-0.5 leading-relaxed"></p>
+        </div>
+      </div>
+
+      <!-- Customization options dynamic list -->
+      <div id="modal-customizations-list" class="space-y-4">
+        <!-- Injected -->
+      </div>
+
+      <div>
+        <label class="block text-[10px] font-bold text-cafe-gold uppercase mb-1">Special Notes</label>
+        <input type="text" id="modal-notes" placeholder="E.g., No sugar, extra hot..." class="w-full bg-white dark:bg-cafe-dark border border-cafe-gold/20 rounded-xl px-3 py-2 text-xs focus:outline-none dark:text-white">
+      </div>
+
+      <div class="flex justify-between items-center pt-4 border-t border-cafe-gold/20">
+        <div class="flex items-center space-x-2">
+          <span class="text-xs font-semibold">Qty</span>
+          <div class="flex items-center space-x-2 border border-cafe-gold/30 rounded-lg p-0.5 bg-white dark:bg-cafe-dark">
+            <button onclick="adjustModalQty(-1)" class="p-1"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+            <span id="modal-qty" class="font-bold text-xs w-5 text-center">1</span>
+            <button onclick="adjustModalQty(1)" class="p-1"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+          </div>
+        </div>
+        <div class="text-right">
+          <span class="block text-[9px] text-gray-400">Add to Cart Price</span>
+          <span id="modal-total-price" class="text-lg font-bold text-cafe-gold">$0.00</span>
+        </div>
+      </div>
+
+      <button onclick="confirmAddToCart()" class="w-full py-3 bg-cafe-gold hover:bg-cafe-gold-dark text-cafe-espresso hover:text-white font-bold rounded-xl text-xs transition-all shadow-md">Add to Cart</button>
+    </div>
+  </div>
+
+  <!-- FOOTER -->
+  <footer class="bg-cafe-espresso text-cafe-cream/80 pt-16 pb-8 border-t border-cafe-gold/20 mt-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 grid grid-cols-1 md:grid-cols-4 gap-10">
+      <div class="space-y-4">
+        <div class="flex items-center space-x-2">
+          <i data-lucide="coffee" class="text-cafe-gold w-6 h-6"></i>
+          <span class="font-serif text-xl font-bold tracking-wide text-white">L'Arôme</span>
+        </div>
+        <p class="text-xs leading-relaxed">
+          Crafting premium dining experiences, organic custom roasts, and exquisite pastries. Savor the art of coffee.
+        </p>
+      </div>
+      <div>
+        <h4 class="text-white font-bold text-xs uppercase mb-4">Quick Links</h4>
+        <ul class="space-y-2 text-xs">
+          <li><a href="#" onclick="showPage('menu')" class="hover:text-white">Our Menu</a></li>
+          <li><a href="#reserve" onclick="showPage('home')" class="hover:text-white">Table Booking</a></li>
+          <li><a href="#" onclick="showPage('dashboard')" class="hover:text-white">Kitchen Console</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4 class="text-white font-bold text-xs uppercase mb-4">Hours</h4>
+        <ul class="space-y-1.5 text-xs">
+          <li class="flex justify-between"><span>Mon - Fri</span><span class="text-white">7:00 AM - 10:00 PM</span></li>
+          <li class="flex justify-between"><span>Sat - Sun</span><span class="text-white">8:00 AM - 11:00 PM</span></li>
+        </ul>
+      </div>
+      <div class="space-y-2 text-xs">
+        <h4 class="text-white font-bold text-xs uppercase mb-4">Contact</h4>
+        <p class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-3.5 h-3.5 text-cafe-gold"></i> 452 Luxury Blvd, NY</p>
+        <p class="flex items-center gap-1.5"><i data-lucide="phone" class="w-3.5 h-3.5 text-cafe-gold"></i> +1 (212) 555-8833</p>
+      </div>
+    </div>
+    <div class="max-w-7xl mx-auto px-4 mt-12 pt-6 border-t border-cafe-gold/10 text-center text-[10px]">
+      <p>© 2026 L'Arôme Coffee House. All rights reserved. Interactive Prototype.</p>
+    </div>
+  </footer>
+
+  <!-- ==================== LOGIC / DATABASE SIMULATOR ==================== -->
+  <script>
+    // 1. Initial Menu Data
+    const defaultMenu = [
+      {
+        id: "menu-1",
+        name: "Classic Espresso",
+        category: "Coffee",
+        description: "Rich, bold, and intense double shot of espresso extracted from premium Arabica beans.",
+        price: 3.50,
+        image: "https://images.unsplash.com/photo-151097252790b-af4f42d91017?auto=format&fit=crop&q=80&w=400",
+        isVeg: true,
+        customizations: [
+          { name: "Size", options: ["Single Shot", "Double Shot (+$0.75)"] },
+          { name: "Sweetener", options: ["None", "Sugar", "Brown Sugar", "Honey (+$0.50)"] }
+        ]
+      },
+      {
+        id: "menu-2",
+        name: "Velvet Cappuccino",
+        category: "Coffee",
+        description: "Balanced double shot of espresso, steamed milk, and a luxurious thick layer of microfoam.",
+        price: 4.50,
+        image: "https://images.unsplash.com/photo-1572442388796-11668a67e53d?auto=format&fit=crop&q=80&w=400",
+        isVeg: true,
+        customizations: [
+          { name: "Milk Option", options: ["Whole Milk", "Oat Milk (+$0.75)", "Almond Milk (+$0.75)"] }
+        ]
+      },
+      {
+        id: "menu-3",
+        name: "Caramel Macchiato",
+        category: "Coffee",
+        description: "Freshly steamed milk with vanilla-flavored syrup, marked with espresso, and drizzled with caramel.",
+        price: 5.25,
+        image: "https://images.unsplash.com/photo-1485808191679-5f86510681a2?auto=format&fit=crop&q=80&w=400",
+        isVeg: true,
+        customizations: [
+          { name: "Temperature", options: ["Hot", "Iced"] },
+          { name: "Drizzle", options: ["Normal Caramel", "Extra Caramel (+$0.50)"] }
+        ]
+      },
+      {
+        id: "menu-4",
+        name: "Ceremonial Matcha Latte",
+        category: "Tea",
+        description: "Stone-ground matcha whisked with warm water and combined with creamy steamed milk.",
+        price: 5.00,
+        image: "https://images.unsplash.com/photo-1536256263959-770b48d82b0a?auto=format&fit=crop&q=80&w=400",
+        isVeg: true,
+        customizations: [
+          { name: "Sweetness", options: ["Unsweetened", "Less Sweet", "Regular Sweet"] }
+        ]
+      },
+      {
+        id: "menu-5",
+        name: "Sourdough Avocado Toast",
+        category: "Breakfast",
+        description: "Toasted sourdough topped with seasoned smashed avocado, heirloom cherry tomatoes and radish.",
+        price: 9.50,
+        image: "https://images.unsplash.com/photo-1541532713592-79a0317b6b77?auto=format&fit=crop&q=80&w=400",
+        isVeg: true,
+        customizations: [
+          { name: "Add-ons", options: ["None", "Poached Egg (+$1.50)", "Feta Cheese (+$1.00)"] }
+        ]
+      },
+      {
+        id: "menu-6",
+        name: "Brioche French Toast",
+        category: "Breakfast",
+        description: "Thick slices of brioche dipped in spiced custard, griddled golden, served with fresh berries and maple syrup.",
+        price: 8.75,
+        image: "https://images.unsplash.com/photo-1484723091739-30a097e8f929?auto=format&fit=crop&q=80&w=400",
+        isVeg: true,
+        customizations: [
+          { name: "Toppings", options: ["Whipped Cream", "Extra Berries (+$1.50)"] }
+        ]
+      },
+      {
+        id: "menu-7",
+        name: "Butter Croissant",
+        category: "Snacks",
+        description: "Traditional flaky French pastry made with premium cultured butter, baked fresh every morning.",
+        price: 3.25,
+        image: "https://images.unsplash.com/photo-1555507036-ab1f4038808a?auto=format&fit=crop&q=80&w=400",
+        isVeg: true,
+        customizations: [
+          { name: "Serving", options: ["Warm", "Room Temperature"] }
+        ]
+      },
+      {
+        id: "menu-8",
+        name: "Chocolate Lava Cake",
+        category: "Desserts",
+        description: "Indulgent warm chocolate cake with molten cocoa center. Served with vanilla gelato.",
+        price: 7.50,
+        image: "https://images.unsplash.com/photo-1606313564200-e75d5e30476c?auto=format&fit=crop&q=80&w=400",
+        isVeg: true,
+        customizations: [
+          { name: "Extra Toppings", options: ["Chocolate Sauce", "Powdered Sugar"] }
+        ]
+      }
+    ];
+
+    // Coupons
+    const coupons = {
+      "WELCOME10": 10,
+      "COFFEEFORFEEL": 15,
+      "FREEPASS50": 50
+    };
+
+    // State Variables
+    let cart = [];
+    let tableNumber = null;
+    let selectedCategory = 'Coffee';
+    let vegOnly = false;
+    let activeDashboardSec = 'orders';
+    
+    // Customization dialog state
+    let customizingItem = null;
+    let selectedCustomizations = {};
+    let modalQty = 1;
+
+    // Checkout Details
+    let paymentMethod = 'UPI';
+    let activeCoupon = null;
+
+    // Load DB from localStorage or initialize
+    function getDB() {
+      if (!localStorage.getItem('larome_orders')) {
+        localStorage.setItem('larome_orders', JSON.stringify([]));
+      }
+      if (!localStorage.getItem('larome_reservations')) {
+        localStorage.setItem('larome_reservations', JSON.stringify([
+          { id: "res-1", name: "David Miller", phone: "+1 555-0133", date: "2026-07-10", time: "19:00", guests: 2, status: "Confirmed" },
+          { id: "res-2", name: "Sophia Lopez", phone: "+1 555-0155", date: "2026-07-11", time: "18:30", guests: 4, status: "Pending" }
+        ]));
+      }
+      return {
+        orders: JSON.parse(localStorage.getItem('larome_orders')),
+        reservations: JSON.parse(localStorage.getItem('larome_reservations'))
+      };
+    }
+
+    function saveDB(data) {
+      if (data.orders) localStorage.setItem('larome_orders', JSON.stringify(data.orders));
+      if (data.reservations) localStorage.setItem('larome_reservations', JSON.stringify(data.reservations));
+    }
+
+    // 2. Navigation Control
+    function showPage(pageId) {
+      document.querySelectorAll('.page-content').forEach(p => p.classList.add('hidden'));
+      document.getElementById(`page-${pageId}`).classList.remove('hidden');
+      window.scrollTo(0, 0);
+
+      // Re-trigger layout updates
+      if (pageId === 'menu') renderMenu();
+      if (pageId === 'cart') renderCart();
+      if (pageId === 'dashboard') renderDashboard();
+    }
+
+    // 3. QR Table Simulation
+    function simulateQR(table) {
+      tableNumber = table;
+      localStorage.setItem('larome_table', table);
+      
+      // Update UI displays
+      document.getElementById('table-badge').classList.remove('hidden');
+      document.getElementById('table-badge-num').innerText = table;
+      document.getElementById('hero-table-banner').classList.remove('hidden');
+      document.getElementById('hero-table-num').innerText = table;
+      document.getElementById('checkout-table').value = table;
+
+      confetti({ particleCount: 30, spread: 40 });
+      showPage('menu');
+    }
+
+    function clearSimulateQR() {
+      tableNumber = null;
+      localStorage.removeItem('larome_table');
+      document.getElementById('table-badge').classList.add('hidden');
+      document.getElementById('hero-table-banner').classList.add('hidden');
+      document.getElementById('checkout-table').value = "";
+    }
+
+    // 4. Dark mode
+    function toggleDarkMode() {
+      const root = document.documentElement;
+      const isDark = root.classList.contains('dark');
+      if (isDark) {
+        root.classList.remove('dark');
+        document.getElementById('theme-icon').innerHTML = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+      } else {
+        root.classList.add('dark');
+        document.getElementById('theme-icon').innerHTML = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="M4.93 4.93l1.41 1.41"/><path d="M17.66 17.66l1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="M6.34 17.66l-1.41 1.41"/><path d="M19.07 4.93l-1.41 1.41"/>';
+      }
+    }
+
+    // 5. Render Digital Menu Category Tab
+    function renderMenu() {
+      const categories = ['Coffee', 'Tea', 'Breakfast', 'Snacks', 'Desserts'];
+      const catContainer = document.getElementById('menu-categories');
+      
+      catContainer.innerHTML = categories.map(cat => `
+        <button onclick="setMenuCategory('${cat}')" class="py-3 px-5 rounded-xl text-xs font-semibold text-left shrink-0 w-full transition-all ${
+          selectedCategory === cat
+            ? 'bg-cafe-espresso text-white dark:bg-cafe-gold dark:text-cafe-espresso shadow-md'
+            : 'bg-cafe-beige dark:bg-cafe-card text-cafe-espresso dark:text-gray-300 hover:bg-cafe-gold/20'
+        }">
+          ${cat}
+        </button>
+      `).join('');
+
+      // Filter products list
+      const query = document.getElementById('menu-search').value.toLowerCase();
+      const catalogGrid = document.getElementById('menu-catalog-grid');
+      
+      const filtered = defaultMenu.filter(item => {
+        const matchesCategory = item.category === selectedCategory;
+        const matchesSearch = item.name.toLowerCase().includes(query) || item.description.toLowerCase().includes(query);
+        const matchesVeg = vegOnly ? item.isVeg : true;
+        return matchesCategory && matchesSearch && matchesVeg;
+      });
+
+      catalogGrid.innerHTML = filtered.map(item => `
+        <div class="bg-white dark:bg-cafe-card rounded-2xl overflow-hidden border border-cafe-gold/10 flex flex-col justify-between shadow-sm">
+          <div class="h-44 overflow-hidden relative">
+            <img src="${item.image}" alt="${item.name}" class="w-full h-full object-cover">
+            <span class="absolute top-3 left-3 px-2 py-0.5 rounded text-[9px] font-bold ${
+              item.isVeg ? 'bg-green-50 border border-green-500 text-green-700' : 'bg-red-50 border border-red-500 text-red-700'
+            }">${item.isVeg ? 'VEG' : 'NON-VEG'}</span>
+          </div>
+          <div class="p-4 flex-grow flex flex-col justify-between space-y-3">
+            <div>
+              <div class="flex justify-between items-start gap-1">
+                <h4 class="font-serif text-base font-bold text-cafe-espresso dark:text-white leading-tight">${item.name}</h4>
+                <span class="font-bold text-cafe-gold shrink-0 text-sm">$${item.price.toFixed(2)}</span>
+              </div>
+              <p class="text-[10px] text-gray-500 mt-1 line-clamp-3 leading-relaxed font-light">${item.description}</p>
+            </div>
+            <button onclick="openCustomizeModal('${item.id}')" class="w-full py-2 bg-cafe-beige dark:bg-cafe-espresso hover:bg-cafe-gold hover:text-cafe-espresso dark:hover:bg-cafe-gold text-cafe-espresso dark:text-white font-bold rounded-xl text-xs flex items-center justify-center gap-1 border border-cafe-gold/20">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Customize
+            </button>
+          </div>
+        </div>
+      `).join('');
+
+      lucide.createIcons();
+    }
+
+    function setMenuCategory(cat) {
+      selectedCategory = cat;
+      renderMenu();
+    }
+
+    function toggleVegOnly() {
+      vegOnly = !vegOnly;
+      const btn = document.getElementById('veg-toggle-btn');
+      const dot = btn.querySelector('div');
+      if (vegOnly) {
+        btn.classList.replace('bg-gray-300', 'bg-green-600');
+        btn.classList.replace('dark:bg-neutral-800', 'bg-green-600');
+        dot.classList.replace('translate-x-0', 'translate-x-5');
+      } else {
+        btn.classList.replace('bg-green-600', 'bg-gray-300');
+        btn.classList.add('dark:bg-neutral-800');
+        dot.classList.replace('translate-x-5', 'translate-x-0');
+      }
+      renderMenu();
+    }
+
+    function filterMenu() {
+      renderMenu();
+    }
+
+    // 6. Customization Modal Functions
+    function openCustomizeModal(itemId) {
+      const item = defaultMenu.find(m => m.id === itemId);
+      customizingItem = item;
+      selectedCustomizations = {};
+      modalQty = 1;
+
+      // Init choices
+      if (item.customizations) {
+        item.customizations.forEach(c => {
+          selectedCustomizations[c.name] = c.options[0];
+        });
+      }
+
+      document.getElementById('modal-item-img').src = item.image;
+      document.getElementById('modal-item-name').innerText = `Customize ${item.name}`;
+      document.getElementById('modal-item-desc').innerText = item.description;
+      document.getElementById('modal-qty').innerText = "1";
+      document.getElementById('modal-notes').value = "";
+
+      renderModalOptions();
+      updateModalPrice();
+
+      document.getElementById('customize-modal').classList.remove('hidden');
+      lucide.createIcons();
+    }
+
+    function closeCustomizeModal() {
+      document.getElementById('customize-modal').classList.add('hidden');
+      customizingItem = null;
+    }
+
+    function renderModalOptions() {
+      const list = document.getElementById('modal-customizations-list');
+      if (!customizingItem.customizations) {
+        list.innerHTML = `<p class="text-xs text-gray-400">No modifications required for this choice.</p>`;
+        return;
+      }
+
+      list.innerHTML = customizingItem.customizations.map(c => `
+        <div class="space-y-1.5">
+          <span class="block text-[10px] font-bold text-cafe-gold uppercase tracking-wide">${c.name}</span>
+          <div class="grid grid-cols-2 gap-2">
+            ${c.options.map(opt => `
+              <button type="button" onclick="selectModalOption('${c.name}', '${opt}')" class="py-1.5 px-3 border text-[10px] font-bold rounded-lg text-left transition-all ${
+                selectedCustomizations[c.name] === opt
+                  ? 'bg-cafe-espresso text-white border-cafe-espresso dark:bg-cafe-gold dark:text-cafe-espresso'
+                  : 'bg-transparent text-gray-500 border-cafe-gold/20 hover:bg-cafe-beige'
+              }">
+                ${opt}
+              </button>
+            `).join('')}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function selectModalOption(cat, opt) {
+      selectedCustomizations[cat] = opt;
+      renderModalOptions();
+      updateModalPrice();
+    }
+
+    function adjustModalQty(val) {
+      modalQty = Math.max(1, modalQty + val);
+      document.getElementById('modal-qty').innerText = modalQty;
+      updateModalPrice();
+    }
+
+    function calculateItemCustomizedPrice() {
+      let price = customizingItem.price;
+      Object.values(selectedCustomizations).forEach(val => {
+        const match = val.match(/\(+\$([0-9.]+)\)/);
+        if (match && match[1]) price += parseFloat(match[1]);
+      });
+      return price;
+    }
+
+    function updateModalPrice() {
+      const total = calculateItemCustomizedPrice() * modalQty;
+      document.getElementById('modal-total-price').innerText = `$${total.toFixed(2)}`;
+    }
+
+    function confirmAddToCart() {
+      const notes = document.getElementById('modal-notes').value;
+      const price = calculateItemCustomizedPrice();
+      
+      const cartItem = {
+        uniqueId: `${customizingItem.id}-${JSON.stringify(selectedCustomizations)}`,
+        id: customizingItem.id,
+        name: customizingItem.name,
+        price: price,
+        image: customizingItem.image,
+        quantity: modalQty,
+        customizations: { ...selectedCustomizations },
+        notes: notes
+      };
+
+      const existingIdx = cart.findIndex(c => c.uniqueId === cartItem.uniqueId);
+      if (existingIdx > -1) {
+        cart[existingIdx].quantity += modalQty;
+      } else {
+        cart.push(cartItem);
+      }
+
+      updateCartBadge();
+      closeCustomizeModal();
+      confetti({ particleCount: 20, spread: 30 });
+    }
+
+    function updateCartBadge() {
+      const count = cart.reduce((s, c) => s + c.quantity, 0);
+      const el = document.getElementById('cart-count');
+      if (count > 0) {
+        el.classList.remove('hidden');
+        el.innerText = count;
+      } else {
+        el.classList.add('hidden');
+      }
+    }
+
+    // 7. Cart & Checkout Operations
+    function renderCart() {
+      const container = document.getElementById('cart-items-container');
+      const emptyView = document.getElementById('cart-empty-view');
+      const summaryCol = document.getElementById('cart-summary-col');
+      const couponBox = document.getElementById('coupon-box');
+
+      if (cart.length === 0) {
+        emptyView.classList.remove('hidden');
+        summaryCol.classList.add('hidden');
+        couponBox.classList.add('hidden');
+        container.innerHTML = "";
+        return;
+      }
+
+      emptyView.classList.add('hidden');
+      summaryCol.classList.remove('hidden');
+      couponBox.classList.remove('hidden');
+
+      container.innerHTML = cart.map(item => `
+        <div class="flex bg-white dark:bg-cafe-card rounded-2xl border border-cafe-gold/10 p-4 shadow-sm items-center gap-4">
+          <img src="${item.image}" alt="${item.name}" class="w-16 h-16 rounded-xl object-cover shrink-0">
+          <div class="flex-grow space-y-1">
+            <div class="flex justify-between items-start">
+              <h4 class="font-serif text-sm font-bold text-cafe-espresso dark:text-white">${item.name}</h4>
+              <button onclick="removeFromCart('${item.uniqueId}')" class="text-gray-400 hover:text-red-500 transition-colors"><i data-lucide="x" class="w-4 h-4"></i></button>
+            </div>
+            
+            <div class="flex flex-wrap gap-1">
+              ${Object.entries(item.customizations).map(([k, v]) => `
+                <span class="px-1.5 py-0.5 bg-cafe-beige dark:bg-cafe-dark border border-cafe-gold/10 rounded text-[9px] text-gray-500 font-semibold">${v}</span>
+              `).join('')}
+            </div>
+
+            ${item.notes ? `<p class="text-[9px] text-amber-600 font-semibold italic">Note: "${item.notes}"</p>` : ''}
+
+            <div class="flex justify-between items-center pt-2">
+              <div class="flex items-center space-x-2 border border-cafe-gold/20 rounded-lg p-0.5 bg-white dark:bg-cafe-dark">
+                <button onclick="adjustCartQty('${item.uniqueId}', -1)" class="p-1"><i data-lucide="minus" class="w-3 h-3"></i></button>
+                <span class="font-bold text-xs w-5 text-center">${item.quantity}</span>
+                <button onclick="adjustCartQty('${item.uniqueId}', 1)" class="p-1"><i data-lucide="plus" class="w-3 h-3"></i></button>
+              </div>
+              <span class="font-bold text-xs">$${(item.price * item.quantity).toFixed(2)}</span>
+            </div>
+          </div>
+        </div>
+      `).join('');
+
+      updateBillBreakdown();
+      lucide.createIcons();
+    }
+
+    function adjustCartQty(uniqueId, val) {
+      const idx = cart.findIndex(c => c.uniqueId === uniqueId);
+      if (idx === -1) return;
+      cart[idx].quantity += val;
+      if (cart[idx].quantity <= 0) {
+        cart.splice(idx, 1);
+      }
+      updateCartBadge();
+      renderCart();
+    }
+
+    function removeFromCart(uniqueId) {
+      cart = cart.filter(c => c.uniqueId !== uniqueId);
+      updateCartBadge();
+      renderCart();
+    }
+
+    function selectPayment(method) {
+      paymentMethod = method;
+      document.querySelectorAll('[id^="pay-"]').forEach(btn => {
+        btn.className = "py-2 rounded-xl border border-cafe-gold/30 text-xs font-semibold flex flex-col items-center justify-center gap-1 hover:bg-cafe-beige dark:hover:bg-cafe-dark";
+      });
+      const act = document.getElementById(`pay-${method}`);
+      act.className = "py-2 rounded-xl border border-cafe-gold text-xs font-semibold flex flex-col items-center justify-center gap-1 bg-cafe-espresso text-white dark:bg-cafe-gold dark:text-cafe-espresso";
+    }
+
+    function applyCoupon() {
+      const code = document.getElementById('coupon-input').value.toUpperCase().trim();
+      const alert = document.getElementById('coupon-alert');
+      
+      if (coupons[code]) {
+        activeCoupon = { code, discount: coupons[code] };
+        alert.className = "text-[10px] font-semibold text-green-600";
+        alert.innerText = `Promo ${code} applied (${coupons[code]}% off!)`;
+        updateBillBreakdown();
+      } else {
+        alert.className = "text-[10px] font-semibold text-red-500";
+        alert.innerText = "Invalid or expired promo code.";
+      }
+    }
+
+    function getSubtotal() {
+      return cart.reduce((s, c) => s + (c.price * c.quantity), 0);
+    }
+
+    function updateBillBreakdown() {
+      const sub = getSubtotal();
+      document.getElementById('bill-subtotal').innerText = `$${sub.toFixed(2)}`;
+
+      const row = document.getElementById('bill-discount-row');
+      let total = sub;
+      
+      if (activeCoupon) {
+        row.classList.remove('hidden');
+        document.getElementById('bill-discount-percent').innerText = activeCoupon.discount;
+        const disc = (sub * activeCoupon.discount) / 100;
+        document.getElementById('bill-discount').innerText = `-$${disc.toFixed(2)}`;
+        total = sub - disc;
+      } else {
+        row.classList.add('hidden');
+      }
+
+      document.getElementById('bill-total').innerText = `$${total.toFixed(2)}`;
+    }
+
+    // 8. Place Order & WS Simulation
+    function placeOrder(e) {
+      e.preventDefault();
+      
+      const tbl = document.getElementById('checkout-table').value;
+      const name = document.getElementById('checkout-name').value;
+      const phone = document.getElementById('checkout-phone').value;
+
+      const sub = getSubtotal();
+      const disc = activeCoupon ? (sub * activeCoupon.discount) / 100 : 0;
+
+      const orderObj = {
+        id: `ord-${Date.now().toString().slice(-6)}`,
+        tableNumber: tbl,
+        items: [...cart],
+        subtotal: sub,
+        discount: disc,
+        total: sub - disc,
+        paymentMethod: paymentMethod,
+        customerName: name,
+        customerPhone: phone || '',
+        status: 'Order Received',
+        createdAt: new Date().toISOString()
+      };
+
+      // Save to localStorage
+      const db = getDB();
+      db.orders.push(orderObj);
+      saveDB(db);
+
+      // Play Confetti
+      confetti({ particleCount: 150, spread: 80 });
+
+      // Clear states
+      cart = [];
+      activeCoupon = null;
+      updateCartBadge();
+
+      // Open Tracking Page
+      startLiveTracking(orderObj);
+    }
+
+    // 9. Live Tracking System Simulation
+    let trackingInterval = null;
+    function startLiveTracking(order) {
+      clearInterval(trackingInterval);
+      showPage('tracking');
+
+      document.getElementById('track-order-id').innerText = order.id;
+      document.getElementById('track-table-num').innerText = order.tableNumber;
+      document.getElementById('tracking-feedback-box').classList.add('hidden');
+
+      updateTrackingTimeline(0);
+
+      // Simulate status progression every 8 seconds (Kitchen progress simulation)
+      let currentStep = 0;
+      trackingInterval = setInterval(() => {
+        currentStep++;
+        
+        // Load latest order status from DB in case it was updated by the dashboard panel!
+        const db = getDB();
+        const latest = db.orders.find(o => o.id === order.id);
+        
+        if (latest) {
+          // Status sync
+          if (latest.status === 'Preparing') currentStep = Math.max(currentStep, 1);
+          if (latest.status === 'Ready') currentStep = Math.max(currentStep, 2);
+          if (latest.status === 'Served') currentStep = 4; // trigger complete
+        }
+
+        if (currentStep >= 3) {
+          updateTrackingTimeline(3);
+          clearInterval(trackingInterval);
+          document.getElementById('tracking-feedback-box').classList.remove('hidden');
+          confetti({ particleCount: 40, spread: 50 });
+          
+          // Update status in local storage to Served
+          if (latest) {
+            latest.status = 'Served';
+            saveDB(db);
+          }
+        } else {
+          // Advance simulation
+          const statusNames = ['Order Received', 'Preparing', 'Ready'];
+          if (latest) {
+            latest.status = statusNames[currentStep];
+            saveDB(db);
+          }
+          updateTrackingTimeline(currentStep);
+        }
+      }, 7000);
+    }
+
+    function updateTrackingTimeline(activeIdx) {
+      document.querySelectorAll('.tracking-step').forEach((el, idx) => {
+        const dot = el.querySelector('div');
+        const text = el.querySelector('h4');
+        const line = el.querySelector('div.absolute');
+
+        // Reset
+        dot.className = "w-13 h-13 rounded-full flex items-center justify-center shrink-0 border-2 relative z-10 bg-white dark:bg-cafe-card";
+        text.className = "font-bold text-sm text-gray-400";
+        if (line) line.className = "absolute left-6.5 top-11 bottom-0 w-0.5 -mb-6 bg-gray-200 dark:bg-neutral-800";
+
+        if (idx < activeIdx) {
+          // Completed
+          dot.classList.add('bg-cafe-gold', 'border-cafe-gold', 'text-cafe-espresso');
+          text.classList.replace('text-gray-400', 'text-cafe-espresso');
+          text.classList.add('dark:text-white');
+          if (line) line.classList.replace('bg-gray-200', 'bg-cafe-gold');
+        } else if (idx === activeIdx) {
+          // Current active
+          dot.classList.add('border-cafe-gold', 'text-cafe-gold', 'animate-pulse-gold');
+          text.classList.replace('text-gray-400', 'text-cafe-gold');
+        }
+      });
+    }
+
+    function setFeedbackRating(stars) {
+      document.querySelectorAll('.star-btn').forEach((btn, idx) => {
+        const star = btn.querySelector('i');
+        if (idx < stars) {
+          star.classList.add('fill-cafe-accent');
+        } else {
+          star.classList.remove('fill-cafe-accent');
+        }
+      });
+    }
+
+    function submitFeedback() {
+      document.getElementById('tracking-feedback-box').innerHTML = `
+        <div class="text-center py-4">
+          <h4 class="font-serif text-lg font-bold text-cafe-gold">Thank you for sharing!</h4>
+          <p class="text-xs text-gray-500 mt-1">We appreciate your feedback to help us grow.</p>
+        </div>
+      `;
+      confetti({ particleCount: 30, spread: 40 });
+    }
+
+    // 10. Kitchen Dashboard Operations
+    function setDashboardPanel(sec) {
+      activeDashboardSec = sec;
+      document.querySelectorAll('[id^="db-panel-"]').forEach(btn => {
+        btn.className = "w-full py-2.5 px-3 rounded-lg text-xs font-bold text-left hover:bg-white/10 flex items-center gap-2";
+      });
+      document.getElementById(`db-panel-${sec}`).className = "w-full py-2.5 px-3 rounded-lg text-xs font-bold text-left bg-cafe-gold text-cafe-espresso flex items-center gap-2";
+
+      document.querySelectorAll('[id^="db-sec-"]').forEach(secEl => secEl.classList.add('hidden'));
+      document.getElementById(`db-sec-${sec}`).classList.remove('hidden');
+
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      const dbData = getDB();
+
+      if (activeDashboardSec === 'orders') {
+        const container = document.getElementById('kitchen-orders-list');
+        const activeOrders = dbData.orders.filter(o => o.status !== 'Served');
+
+        if (activeOrders.length === 0) {
+          container.innerHTML = `
+            <div class="col-span-full text-center py-20 bg-white dark:bg-cafe-card rounded-2xl border border-cafe-gold/10 p-6">
+              <i data-lucide="chef-hat" class="w-12 h-12 text-gray-300 mx-auto mb-2"></i>
+              <p class="text-gray-500">No active kitchen orders queue.</p>
+            </div>
+          `;
+          lucide.createIcons();
+          return;
+        }
+
+        container.innerHTML = activeOrders.map(order => {
+          let nextBtnLabel = '';
+          if (order.status === 'Order Received') nextBtnLabel = 'Mark Preparing';
+          else if (order.status === 'Preparing') nextBtnLabel = 'Mark Ready';
+          else if (order.status === 'Ready') nextBtnLabel = 'Mark Served';
+
+          return `
+            <div class="bg-white dark:bg-cafe-card rounded-2xl border border-cafe-gold/20 p-5 shadow-sm space-y-4">
+              <div class="flex justify-between items-start">
+                <div>
+                  <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cafe-gold/20 text-cafe-espresso dark:text-cafe-gold">Table ${order.tableNumber}</span>
+                  <p class="text-[9px] text-gray-400 mt-1">ID: ${order.id}</p>
+                </div>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-amber-100 text-amber-800">${order.status}</span>
+              </div>
+
+              <div class="divide-y divide-cafe-gold/10 border-y border-cafe-gold/10 py-2 space-y-1.5 text-xs">
+                ${order.items.map(item => `
+                  <div class="flex justify-between">
+                    <span><strong>${item.quantity}x</strong> ${item.name}</span>
+                    <span class="font-bold">$${(item.price * item.quantity).toFixed(2)}</span>
+                  </div>
+                `).join('')}
+              </div>
+
+              <div class="flex justify-between items-center text-xs pt-1">
+                <span>Customer: <strong>${order.customerName}</strong></span>
+                <span class="font-bold text-cafe-gold">$${order.total.toFixed(2)}</span>
+              </div>
+
+              <button onclick="advanceOrderStatus('${order.id}')" class="w-full py-2.5 bg-cafe-espresso text-white hover:bg-cafe-gold hover:text-cafe-espresso font-bold rounded-xl text-xs transition-colors flex items-center justify-center gap-1.5">
+                <i data-lucide="check" class="w-4 h-4"></i> ${nextBtnLabel}
+              </button>
+            </div>
+          `;
+        }).join('');
+      }
+
+      if (activeDashboardSec === 'reservations') {
+        const body = document.getElementById('db-reservations-body');
+        body.innerHTML = dbData.reservations.map(res => `
+          <tr class="border-b border-cafe-gold/10 hover:bg-cafe-beige/20">
+            <td class="py-3 px-4 font-bold">${res.name}<br><span class="text-[10px] font-normal text-gray-400">${res.phone}</span></td>
+            <td class="py-3 px-4">${res.date} at ${res.time}</td>
+            <td class="py-3 px-4 font-bold text-cafe-gold">${res.guests} Guests</td>
+            <td class="py-3 px-4"><span class="px-2 py-0.5 rounded-full text-[10px] font-bold ${
+              res.status === 'Confirmed' ? 'bg-green-100 text-green-700' : 'bg-amber-100 text-amber-700'
+            }">${res.status}</span></td>
+            <td class="py-3 px-4 text-right">
+              ${res.status === 'Pending' ? `
+                <button onclick="confirmReservation('${res.id}')" class="p-1 bg-green-500 text-white rounded hover:bg-green-600"><i data-lucide="check" class="w-4 h-4"></i></button>
+              ` : '-'}
+            </td>
+          </tr>
+        `).join('');
+      }
+
+      if (activeDashboardSec === 'qr') {
+        const grid = document.getElementById('db-qr-grid');
+        const tables = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10];
+        grid.innerHTML = tables.map(tbl => `
+          <div class="bg-white dark:bg-cafe-card p-5 rounded-2xl border border-cafe-gold/15 text-center flex flex-col items-center justify-between gap-4">
+            <div>
+              <h4 class="font-serif font-bold text-base">Table ${tbl}</h4>
+              <p class="text-[9px] text-gray-400">Order System Code</p>
+            </div>
+            
+            <div class="p-2.5 bg-white border border-cafe-gold/25 rounded-xl">
+              <!-- Mock QR SVG representation -->
+              <svg width="100" height="100" viewBox="0 0 100 100" class="mx-auto">
+                <rect width="100" height="100" fill="#ffffff"/>
+                <rect x="10" y="10" width="25" height="25" fill="#2C1F16"/>
+                <rect x="65" y="10" width="25" height="25" fill="#2C1F16"/>
+                <rect x="10" y="65" width="25" height="25" fill="#2C1F16"/>
+                <rect x="15" y="15" width="15" height="15" fill="#ffffff"/>
+                <rect x="70" y="15" width="15" height="15" fill="#ffffff"/>
+                <rect x="15" y="70" width="15" height="15" fill="#ffffff"/>
+                <rect x="20" y="20" width="5" height="5" fill="#2C1F16"/>
+                <rect x="75" y="20" width="5" height="5" fill="#2C1F16"/>
+                <rect x="20" y="75" width="5" height="5" fill="#2C1F16"/>
+                <rect x="45" y="45" width="10" height="10" fill="#2C1F16"/>
+                <rect x="55" y="65" width="15" height="15" fill="#2C1F16"/>
+              </svg>
+            </div>
+
+            <button onclick="simulateQR(${tbl})" class="w-full py-1.5 bg-cafe-beige hover:bg-cafe-gold hover:text-cafe-espresso text-cafe-espresso dark:bg-cafe-dark dark:text-white font-bold rounded-lg text-[10px] transition-colors border border-cafe-gold/25">Simulate Scan</button>
+          </div>
+        `).join('');
+      }
+
+      lucide.createIcons();
+    }
+
+    function advanceOrderStatus(orderId) {
+      const db = getDB();
+      const idx = db.orders.findIndex(o => o.id === orderId);
+      if (idx === -1) return;
+
+      const order = db.orders[idx];
+      if (order.status === 'Order Received') order.status = 'Preparing';
+      else if (order.status === 'Preparing') order.status = 'Ready';
+      else if (order.status === 'Ready') order.status = 'Served';
+
+      saveDB(db);
+      renderDashboard();
+      playNotificationSound();
+    }
+
+    function confirmReservation(resId) {
+      const db = getDB();
+      const idx = db.reservations.findIndex(r => r.id === resId);
+      if (idx === -1) return;
+      db.reservations[idx].status = 'Confirmed';
+      saveDB(db);
+      renderDashboard();
+      confetti({ particleCount: 30, spread: 40 });
+    }
+
+    // 11. Reservation Form submit
+    function submitReservation(e) {
+      e.preventDefault();
+      const date = document.getElementById('res-date').value;
+      const time = document.getElementById('res-time').value;
+      const guests = document.getElementById('res-guests').value;
+      const name = document.getElementById('res-name').value;
+      const phone = document.getElementById('res-phone').value;
+
+      const newRes = {
+        id: `res-${Date.now().toString().slice(-6)}`,
+        name,
+        phone,
+        date,
+        time,
+        guests: parseInt(guests),
+        status: 'Pending',
+        createdAt: new Date().toISOString()
+      };
+
+      const db = getDB();
+      db.reservations.push(newRes);
+      saveDB(db);
+
+      document.getElementById('res-form').classList.add('hidden');
+      document.getElementById('res-success-view').classList.remove('hidden');
+      confetti({ particleCount: 80, spread: 60 });
+    }
+
+    function resetResForm() {
+      document.getElementById('res-form').reset();
+      document.getElementById('res-form').classList.remove('hidden');
+      document.getElementById('res-success-view').classList.add('hidden');
+    }
+
+    // Initial Run Setup
+    window.addEventListener('DOMContentLoaded', () => {
+      // Restore table if saved
+      const savedT = localStorage.getItem('larome_table');
+      if (savedT) {
+        simulateQR(parseInt(savedT));
+      }
+      
+      // Load products & icons
+      renderMenu();
+      lucide.createIcons();
+    });
+  </script>
+</body>
+</html>
